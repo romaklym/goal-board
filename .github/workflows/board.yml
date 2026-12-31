@@ -6,11 +6,18 @@ on:
   issues:
     types: [labeled, reopened]
   # A result changes state when its pull request is labelled, merged or closed.
-  # GitHub starts this for anyone's pull request without asking the lead, and
-  # with a token that can write. So the job below must only ever run the main
-  # branch's own files, and never fetch what the pull request contains.
-  pull_request_target:
-    types: [labeled, unlabeled, closed]
+  # A pull request can't start this workflow itself: GitHub blocks that in a
+  # public repository, because this job can write. The Changed workflow, which
+  # can do nothing, runs on the pull request, and this one starts when it ends.
+  # The job below must only ever run the main branch's own files, and never
+  # fetch what a pull request contains.
+  workflow_run:
+    workflows: [Changed]
+    types: [completed]
+  # A merged result also arrives as a push, which never waits for an approval.
+  push:
+    branches: [main]
+    paths: ['work/**']
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:

@@ -1,0 +1,19 @@
+# Tells the board that a result's pull request was labelled, merged or closed.
+#
+# GitHub does not let a pull request start a job that can write in a public
+# repository. So this job does nothing and can reach nothing. When it ends,
+# the Board workflow starts from the main branch and updates the summaries.
+name: Changed
+on:
+  pull_request:
+    types: [labeled, unlabeled, closed]
+
+permissions: {}
+
+jobs:
+  note:
+    name: Tell the board
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: 'true'

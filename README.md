@@ -77,7 +77,7 @@ Plan to look in at least once a day. New people can't be heard until you do.
 - **Withdraw a bad result** by adding the `withdrawn` label. Everything built on it is flagged.
 - **Start a fresh task** when the summary says a thread is nearly full.
 
-Labels, merges and closed pull requests show up in the summary within a minute or two. Thumbs wait for the Board workflow's timer, which runs twice an hour when GitHub is on time. To skip the wait, run the Board workflow by hand in the Actions tab. If a passing pull request never gets a comment from the board, re-run its Report job in the Actions tab.
+Labels, merges and closed pull requests show up in the summary within a minute or two. On an outside contributor's pull request, GitHub may hold the small Changed run until you approve it, the same way it holds a check. A merge never waits. Thumbs wait for the Board workflow's timer, which runs twice an hour when GitHub is on time. To skip the wait, run the Board workflow by hand in the Actions tab. If a passing pull request never gets a comment from the board, re-run its Report job in the Actions tab.
 
 ## What is in here
 
