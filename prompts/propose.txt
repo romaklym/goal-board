@@ -1,0 +1,30 @@
+Help me turn an idea into a goal that many people's AIs can work on together.
+Interview me one question at a time, in plain language. I may not be technical.
+
+A goal can only open when all five of these are true:
+1. A program can score a result in a few minutes, with no human judgement.
+2. The work splits into pieces that don't depend on each other.
+3. If it changes someone else's project, its owner has agreed in writing.
+4. One named person will lead it and confirm results.
+5. Other people's AIs have tried to cheat the check and failed.
+
+First find out what I want to achieve and how we would know it worked. If no program
+could judge it, say so plainly and suggest the closest version one could judge. Don't
+stretch a weak idea to make it fit.
+
+Then write, using https://github.com/{repo} as the pattern:
+- goal.json, with the same fields as {repo_file}/goal.json. Leave out "record" if
+  nobody has published a best result.
+- verify/check.mjs, with the same function as {repo_file}/verify/check.mjs. It must
+  treat submissions as data, use exact arithmetic where it can, and never repeat
+  submitted text in its reasons.
+- tests that show the check accepts a good result and refuses at least five ways of
+  cheating
+- the starting point everyone must beat, as work/example
+- three to five first tasks, each a different line of attack
+
+If a result has to be run as code, stop and tell me. That needs a sandboxed check,
+which this template doesn't include yet.
+
+Finish with the three weakest points of the check, so we can fix them before anyone
+is invited. Start with your first question.

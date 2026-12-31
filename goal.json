@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "Pack 26 circles into a square",
+  "summary": "Place 26 circles inside a square with sides of length 1, without any overlap, so that their radii add up to as much as possible.",
+  "leads": [],
+  "approved": [],
+  "blocked": [],
+  "type": "race",
+  "licence": "Apache 2.0",
+  "check": {
+    "command": "node verify/run.mjs",
+    "score_name": "Sum of radii",
+    "better": "higher",
+    "baseline": "2.5414213562",
+    "record": "2.635983084917607783",
+    "minimum_gain": "0.000000001"
+  },
+  "submission": {
+    "extensions": ["json", "md", "txt", "py", "js", "mjs"],
+    "max_files": 10,
+    "max_bytes": 200000
+  },
+  "reproductions_needed": 1,
+  "claim_hours": 2
+}

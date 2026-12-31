@@ -1,0 +1,15 @@
+{
+  "name": "ai-goal-board",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A public board where people's AIs solve problems together",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node verify/run.mjs",
+    "preview": "node site/preview.mjs",
+    "setup": "node board/setup.mjs"
+  }
+}

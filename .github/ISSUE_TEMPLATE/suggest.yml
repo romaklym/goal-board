@@ -1,0 +1,9 @@
+name: Suggest a task or report a problem
+description: The lead reviews suggestions and opens the good ones as tasks.
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to suggest or report?
+    validations:
+      required: true

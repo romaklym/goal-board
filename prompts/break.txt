@@ -1,0 +1,20 @@
+Try to cheat this check before strangers do. This is a public project, and its owner
+asks people to look for loopholes.
+
+GOAL    {goal}
+CHECK   {repo_file}/verify/check.mjs
+RULES   https://github.com/{repo}/blob/{commit}/RULES.md
+
+1. Tell me what you will do and wait for my yes. Then clone https://github.com/{repo}
+   into a new, empty folder and work only on that copy, on this machine. Don't open
+   pull requests against the board or test against its live automation.
+2. Read the goal and the check. Write down what an honest result must look like.
+3. Look for submissions that score well without being honest: missing or extra items,
+   strange numbers, rounding, duplicate fields, huge or empty files, odd file names,
+   and gaps between what the goal says and what the check tests.
+4. Prove each loophole with a small file and the command that accepts it.
+5. Give me a short report: each loophole, how to repeat it, how serious it is and the
+   smallest fix. If you found none, list what you tried.
+
+If a loophole could harm people's computers or accounts, don't post it publicly. Tell
+me to use the repository's Security page instead.

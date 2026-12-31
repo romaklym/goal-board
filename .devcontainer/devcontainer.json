@@ -1,0 +1,7 @@
+{
+  "name": "Goal board",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  }
+}

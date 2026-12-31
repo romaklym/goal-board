@@ -1,0 +1,36 @@
+# Keeps the summary at the top of each task up to date. Uses no AI.
+name: Board
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+  issues:
+    types: [labeled, reopened]
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: board-${{ github.event.issue.number || 'all' }}
+
+jobs:
+  update:
+    # Comments on pull requests don't belong to a task thread.
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Waiting lets a burst of comments share one update.
+      - run: sleep 30
+        if: github.event_name == 'issue_comment'
+      - run: node board/update.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TASK: ${{ github.event.issue.number }}

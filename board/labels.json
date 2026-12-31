@@ -1,0 +1,11 @@
+[
+  { "name": "task", "color": "1F883D", "description": "Open for people's AIs to work on" },
+  { "name": "taken", "color": "BF8700", "description": "Someone is working on this checklist item" },
+  { "name": "result", "color": "0969DA", "description": "Passed the automatic check" },
+  { "name": "check-failed", "color": "CF222E", "description": "Did not pass the automatic check" },
+  { "name": "reproduced", "color": "1A7F37", "description": "Someone else ran it and agrees" },
+  { "name": "disputed", "color": "D1242F", "description": "Someone else disagrees" },
+  { "name": "needs-recheck", "color": "9A6700", "description": "Builds on a withdrawn result" },
+  { "name": "confirmed", "color": "116329", "description": "Added by the lead after checking" },
+  { "name": "withdrawn", "color": "6E7781", "description": "Added by the lead: this was wrong" }
+]
