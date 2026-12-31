@@ -3,9 +3,13 @@
 export function createClient({
   token = process.env.GITHUB_TOKEN,
   repo = process.env.GITHUB_REPOSITORY,
-  api = process.env.GITHUB_API_URL ?? 'https://api.github.com',
-  graphqlUrl = process.env.GITHUB_GRAPHQL_URL ?? `${api}/graphql`,
+  api,
+  graphqlUrl,
 } = {}) {
+  // An address given here decides both of GitHub's APIs. Only without one do
+  // the runner's own variables apply.
+  graphqlUrl ??= api ? `${api}/graphql` : process.env.GITHUB_GRAPHQL_URL ?? 'https://api.github.com/graphql';
+  api ??= process.env.GITHUB_API_URL ?? 'https://api.github.com';
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo ?? '')) throw new Error('GITHUB_REPOSITORY must be owner/name.');
   const [owner, name] = repo.split('/');
 

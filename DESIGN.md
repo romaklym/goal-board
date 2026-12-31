@@ -284,7 +284,7 @@ board/, lib/         the automation: summaries, trust states, reports, setup
     test.yml         tests the board's own code
 ```
 
-One command, `npm run setup`, turns a copy of the repository into a board. It creates the labels and first tasks and pins the first one. It turns on Pages, Discussions and private security reports, adds the `goal-board` topic and offers the repository as a template. It also sets the two Actions settings the safety table depends on: approval before a check runs for any outside contributor, and read-only access for workflows. It changes nothing until it is run with `--apply`, and it lists whatever it couldn't set.
+One command, `npm run setup`, turns a copy of the repository into a board. It creates the labels and first tasks and pins the first one. It turns on Pages and publishes the page, turns on Discussions and private security reports, adds the `goal-board` topic and offers the repository as a template. It also sets the two Actions settings the safety table depends on: approval before a check runs for any outside contributor, and read-only access for workflows. It changes nothing until it is run with `--apply`, and it lists whatever it couldn't set.
 
 ### When GitHub stops being enough
 

@@ -47,14 +47,17 @@ try {
   process.exit(1);
 }
 
-// The rest are settings. One that fails says where to set it by hand, and the others still run.
+// The rest are settings. One that fails says where to do it by hand, and the others still run.
 const byHand = [];
 setting('The page\'s address, the "goal-board" topic, Discussions and "Use this template"', 'the gear beside About, and Settings, General',
   ['repo', 'edit', repo, '--homepage', page, '--add-topic', 'goal-board', '--enable-discussions', '--template']);
 // The first request turns Pages on. The second is for a repository that already has it.
-setting('The page published by GitHub Actions', 'Settings, Pages, Source',
+const pagesOn = setting('The page published by GitHub Actions', 'Settings, Pages, Source',
   ['api', '--silent', '-X', 'POST', `repos/${repo}/pages`, '-f', 'build_type=workflow'],
   ['api', '--silent', '-X', 'PUT', `repos/${repo}/pages`, '-f', 'build_type=workflow']);
+// Turning Pages on publishes nothing. The Page workflow does, so it runs once now.
+const publishing = pagesOn && step('start', 'The Page workflow, which publishes the page', 'Actions, Page, Run workflow',
+  ['workflow', 'run', 'pages.yml', '-R', repo]);
 setting('Approval before checks run for anyone outside the project', 'Settings, Actions, General',
   ['api', '--silent', '-X', 'PUT', `repos/${repo}/actions/permissions/fork-pr-contributor-approval`, '-f', 'approval_policy=all_external_contributors']);
 setting('Read-only access for workflows unless one asks for more', 'Settings, Actions, General, Workflow permissions',
@@ -66,9 +69,11 @@ if (!apply || pinned) {
     ['issue', 'pin', String(pinned), '-R', repo]);
 }
 
-if (byHand.length) console.log(`\nSet by hand:\n${byHand.map((line) => `- ${line}`).join('\n')}`);
+if (byHand.length) console.log(`\nDo by hand:\n${byHand.map((line) => `- ${line}`).join('\n')}`);
 console.log('\nBefore you invite anyone, look at Settings, Actions, General. Approval must be required for all external contributors. The board relies on it.');
-console.log(apply ? `\nThe page will be at ${page} once the Page workflow has run.` : `\nNothing was changed. Add --apply to do this on ${repo}.`);
+if (!apply) console.log(`\nNothing was changed. Add --apply to do this on ${repo}.`);
+else if (publishing) console.log(`\nThe page will be at ${page} in a few minutes.`);
+else console.log(`\nThe page will be at ${page} once Pages is on and the Page workflow has run.`);
 
 function gh(...command) {
   return execFileSync('gh', command, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -81,15 +86,25 @@ function create(what, ...command) {
 }
 
 function setting(what, where, ...attempts) {
-  if (!apply) return console.log(`Would set: ${what}`);
+  return step('set', what, where, ...attempts);
+}
+
+/** Tries each way in turn, and says whether one worked. */
+function step(verb, what, where, ...attempts) {
+  if (!apply) {
+    console.log(`Would ${verb}: ${what}`);
+    return true;
+  }
   for (const command of attempts) {
     try {
       gh(...command);
-      return console.log(`Set: ${what}`);
+      console.log(`${verb === 'set' ? 'Set' : 'Started'}: ${what}`);
+      return true;
     } catch {
       // Try the next way, if there is one.
     }
   }
   byHand.push(`${what}: ${where}`);
-  return console.log(`Could not set: ${what}`);
+  console.log(`Could not ${verb}: ${what}`);
+  return false;
 }

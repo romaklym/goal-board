@@ -51,6 +51,7 @@ test('without --apply it only says what it would do', async () => {
   assert.match(stdout, /Would create: Label "task"/);
   assert.match(stdout, /Would create: Task "Find a better layout"/);
   assert.match(stdout, /Would set: Approval before checks run for anyone outside the project/);
+  assert.match(stdout, /Would start: The Page workflow, which publishes the page/);
   assert.match(stdout, /Would set: The first task pinned to the top of Issues/);
   assert.match(stdout, /Nothing was changed\. Add --apply to do this on example\/board\./);
 });
@@ -78,10 +79,13 @@ test('--apply creates the labels and tasks, then sets the repository up', { skip
     'PUT repos/Example/Board/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false',
     'PUT repos/Example/Board/private-vulnerability-reporting',
   ]);
+  // Turning Pages on publishes nothing, so the Page workflow is started straight after.
+  assert.equal(asked[asked.indexOf('api --silent -X POST repos/Example/Board/pages -f build_type=workflow') + 1], 'workflow run pages.yml -R Example/Board');
   // The first task's number comes from the address GitHub answered with.
   assert.equal(asked.at(-1), 'issue pin 7 -R Example/Board');
-  assert.doesNotMatch(stdout, /Could not set|Set by hand/);
-  assert.match(stdout, /The page will be at https:\/\/example\.github\.io\/Board\/ once the Page workflow has run\./);
+  assert.doesNotMatch(stdout, /Could not|by hand/);
+  assert.match(stdout, /Started: The Page workflow, which publishes the page/);
+  assert.match(stdout, /The page will be at https:\/\/example\.github\.io\/Board\/ in a few minutes\./);
 });
 
 test('running it again opens no task twice and pins the one that exists', { skip }, async () => {
@@ -110,7 +114,19 @@ test('a setting GitHub refuses is listed to set by hand, and the rest still happ
   assert.match(stdout, /Could not set: Approval before checks run for anyone outside the project/);
   assert.match(stdout, /Set: Read-only access for workflows unless one asks for more/);
   assert.match(stdout, /Set: Private reports of security problems/);
-  assert.match(stdout, /Set by hand:\n- The page published by GitHub Actions: Settings, Pages, Source\n- Approval before checks run for anyone outside the project: Settings, Actions, General\n- The first task pinned/);
+  assert.match(stdout, /Do by hand:\n- The page published by GitHub Actions: Settings, Pages, Source\n- Approval before checks run for anyone outside the project: Settings, Actions, General\n- The first task pinned/);
+  // Without Pages there is nothing to publish, so the workflow is left alone.
+  assert.deepEqual(starting(asked, 'workflow run'), []);
+  assert.match(stdout, /The page will be at https:\/\/example\.github\.io\/board\/ once Pages is on and the Page workflow has run\./);
+});
+
+test('if the Page workflow cannot be started, it says how to start it', { skip }, async () => {
+  const { code, stdout } = await setup(['--repo', 'example/board', '--apply'], { fail: 'workflow run' });
+  assert.equal(code, 0);
+  assert.match(stdout, /Set: The page published by GitHub Actions/);
+  assert.match(stdout, /Could not start: The Page workflow, which publishes the page/);
+  assert.match(stdout, /Do by hand:\n- The Page workflow, which publishes the page: Actions, Page, Run workflow/);
+  assert.match(stdout, /once Pages is on and the Page workflow has run\./);
 });
 
 test('it stops if a label or a task cannot be created', { skip }, async () => {

@@ -19,7 +19,7 @@ let task;
 beforeEach(async () => {
   hub = new FakeGitHub();
   servers.push(hub);
-  client = createClient({ repo: hub.repo, token: 't', api: await hub.listen(), graphqlUrl: undefined });
+  client = createClient({ repo: hub.repo, token: 't', api: await hub.listen() });
   task = hub.addIssue({ title: 'Find a better layout', body: 'Find one.' });
 });
 after(() => Promise.all(servers.map((server) => server.close())));
@@ -159,4 +159,26 @@ test('nothing is written when nothing changed, and long threads are read in full
   const before = hub.writes.length;
   await updateTasks({ client, goal, now: hub.clock });
   assert.equal(hub.writes.length, before);
+});
+
+test('an address given to the client wins over the runner\'s, and the runner\'s applies without one', async (t) => {
+  const kept = { api: process.env.GITHUB_API_URL, graphql: process.env.GITHUB_GRAPHQL_URL };
+  t.after(() => {
+    for (const [name, value] of [['GITHUB_API_URL', kept.api], ['GITHUB_GRAPHQL_URL', kept.graphql]]) {
+      if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    }
+  });
+  const address = `http://127.0.0.1:${hub.server.address().port}`;
+
+  // A runner sets both of these. Nothing listens on port 9.
+  process.env.GITHUB_API_URL = 'http://127.0.0.1:9';
+  process.env.GITHUB_GRAPHQL_URL = 'http://127.0.0.1:9/graphql';
+  await updateTasks({ client: createClient({ repo: hub.repo, token: 't', api: address }), goal, now: hub.clock });
+  assert.ok(readSummary(hub.issues.get(task).body));
+
+  process.env.GITHUB_API_URL = address;
+  process.env.GITHUB_GRAPHQL_URL = `${address}/graphql`;
+  const reads = hub.reads;
+  await updateTasks({ client: createClient({ repo: hub.repo, token: 't' }), goal, now: hub.clock });
+  assert.ok(hub.reads > reads);
 });

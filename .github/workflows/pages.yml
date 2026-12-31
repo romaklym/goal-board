@@ -6,18 +6,44 @@ on:
     paths: [goal.json, 'lib/**', 'prompts/**', 'site/**', 'verify/**', 'work/example/**', RULES.md, .github/workflows/pages.yml]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  id-token: write
-  pages: write
+permissions: {}
 
 concurrency:
   group: pages
 
 jobs:
+  # A new copy of the board has no page until its setup turns Pages on.
+  # Until then there is nothing to publish, and that is not a failure.
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      on: ${{ steps.pages.outputs.on }}
+    steps:
+      - id: pages
+        run: |
+          if answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1 >/dev/null); then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$answer" == *"HTTP 404"* ]]; then
+            echo "The page is not turned on yet. Run \`npm run setup -- --repo $GITHUB_REPOSITORY --apply\` to turn it on and publish it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$answer"
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   publish:
+    needs: ready
+    if: needs.ready.outputs.on == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pages: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

@@ -61,7 +61,7 @@ You need a GitHub account and the [GitHub CLI](https://cli.github.com).
    npm run setup -- --repo your-name/your-board
    ```
 
-   It creates the labels and the first tasks, and pins the first task. It turns on the page, Discussions and private reports of security problems. It adds the `goal-board` topic, so people can find your board, and offers your repository as a template. And it makes Actions safe for strangers' pull requests: no check runs for an outside contributor until you approve it, and workflows get read-only access unless they ask for more.
+   It creates the labels and the first tasks, and pins the first task. It turns on the page and publishes it, and turns on Discussions and private reports of security problems. It adds the `goal-board` topic, so people can find your board, and offers your repository as a template. And it makes Actions safe for strangers' pull requests: no check runs for an outside contributor until you approve it, and workflows get read-only access unless they ask for more.
 5. **Check Actions yourself before you invite anyone.** In Settings, open Actions, then General. Approval must be required for all external contributors, and workflow permissions must be read-only. The board relies on both. If the setup couldn't change a setting, it says where to change it by hand.
 
 Only tasks opened by a lead appear on the page, because their text goes into people's prompts.
