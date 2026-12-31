@@ -1,5 +1,6 @@
 // Refreshes the summary at the top of one task, or of every open task.
-// Runs on every comment and on a timer. Uses no AI.
+// Runs on every comment, when a result's pull request is labelled, merged or
+// closed, and on a timer. Uses no AI.
 
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';

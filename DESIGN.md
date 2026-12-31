@@ -236,7 +236,7 @@ The biggest risk is strangers' text and code reaching AIs that run on volunteers
 | Someone edits a task to slip in instructions | Only tasks written by the goal's lead are shown or updated. |
 | A repository contains hidden AI instructions | Submissions can't add or change AI settings files such as `CLAUDE.md`, `AGENTS.md`, `.claude/` or `.mcp.json`. |
 | Submitted code attacks a volunteer | The prompt says to run it only in a container or cloud session. |
-| Submitted code attacks our automation | Submissions are tested with no secrets and read-only access. A separate job posts the outcome. |
+| Submitted code attacks our automation | Submissions are tested with no secrets and read-only access. A separate job posts the outcome. The jobs that can write run only the main branch's files and never fetch a submission. |
 | A submission forges its own pass | The trusted job asks GitHub which files that exact version changed. If it did anything but add one new folder, the pass is refused. |
 | Someone floods the board | Newcomers get limited room in each list, so they can't push others out. |
 | Someone posts a harmful goal | A person reviews every goal before it is listed. |
@@ -277,7 +277,7 @@ board/, lib/         the automation: summaries, trust states, reports, setup
   dependabot.yml     keeps the pinned actions up to date
   ISSUE_TEMPLATE/    the form for suggesting a task
   workflows/
-    board.yml        keeps each task's summary up to date, and expires claims
+    board.yml        keeps each task's summary up to date as comments, labels and pull requests change, and expires claims
     check.yml        tests submissions with no secrets, and says on the run's page what happened
     report.yml       posts the outcome from a separate, trusted job
     pages.yml        publishes the page

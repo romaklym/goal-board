@@ -5,6 +5,12 @@ on:
     types: [created, edited, deleted]
   issues:
     types: [labeled, reopened]
+  # A result changes state when its pull request is labelled, merged or closed.
+  # GitHub starts this for anyone's pull request without asking the lead, and
+  # with a token that can write. So the job below must only ever run the main
+  # branch's own files, and never fetch what the pull request contains.
+  pull_request_target:
+    types: [labeled, unlabeled, closed]
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
@@ -26,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Always the main branch, whatever started this run.
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       # Waiting lets a burst of comments share one update.
       - run: sleep 30
